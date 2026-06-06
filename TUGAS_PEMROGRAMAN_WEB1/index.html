@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Mahasiswa</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+        }
+        h2 {
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+        }
+        .form-group label {
+            width: 100px;
+        }
+        .form-group input, .form-group select {
+            width: 200px;
+            padding: 5px;
+            box-sizing: border-box;
+        }
+        .btn-container {
+            margin-top: 20px;
+            margin-bottom: 30px;
+        }
+        button {
+            padding: 6px 12px;
+            cursor: pointer;
+            background-color: #f0f0f0;
+            border: 1px solid #a6a6a6;
+            border-radius: 3px;
+            margin-right: 5px;
+        }
+        button:hover {
+            background-color: #e0e0e0;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        table, th, td {
+            border: 1px solid #7a7a7a;
+        }
+        th, td {
+            padding: 8px;
+            text-align: left;
+        }
+        th {
+            background-color: #ededed;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>Data Mahasiswa</h2>
+
+    <div class="form-group">
+        <label for="nim">NIM:</label>
+        <input type="text" id="nim">
+    </div>
+    <div class="form-group">
+        <label for="nama">Nama:</label>
+        <input type="text" id="nama">
+    </div>
+    <div class="form-group">
+        <label for="jurusan">Jurusan:</label>
+        <select id="jurusan">
+            <option value="">Pilih Jurusan</option>
+            <option value="Sistem Informasi">Sistem Informasi</option>
+            <option value="Teknik Informatika">Teknik Informatika</option>
+            <option value="Sistem Komputer">Sistem Komputer</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label for="fakultas">Fakultas:</label>
+        <select id="fakultas">
+            <option value="">Pilih Fakultas</option>
+            <option value="Teknik">Teknik</option>
+            <option value="Ilmu Komputer">Ilmu Komputer</option>
+            <option value="Ekonomi">Ekonomi</option>
+        </select>
+    </div>
+
+    <div class="btn-container">
+        <button id="btnTambah" onclick="tambahMahasiswa()">Tambah Mahasiswa</button>
+        <button id="btnUpdate" onclick="updateMahasiswa()" style="display: none;">Update Data Mahasiswa</button>
+        <button id="btnBatal" onclick="resetForm()" style="display: none;">Batal</button>
+    </div>
+
+    <h2>Daftar Mahasiswa</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th style="width: 15%;">NIM</th>
+                <th style="width: 15%;">Nama</th>
+                <th style="width: 30%;">Jurusan</th>
+                <th style="width: 20%;">Fakultas</th>
+                <th style="width: 20%;">Aksi</th>
+            </tr>
+        </thead>
+        <tbody id="tabelMahasiswa">
+            </tbody>
+    </table>
+
+    <script>
+        // Array of Objects untuk menampung koleksi data mahasiswa
+        // Diisi default data awal "john" sesuai gambar output-mu
+        let dataMahasiswa = [
+            { nim: "123", nama: "john", jurusan: "Sistem Informasi", fakultas: "Teknik" }
+        ];
+
+        // Variabel pembantu untuk mencatat index mana yang sedang diedit
+        let editIndex = null;
+
+        // Fungsi untuk merender/menampilkan data array ke dalam HTML Table
+        function tampilkanData() {
+            const tbody = document.getElementById("tabelMahasiswa");
+            tbody.innerHTML = ""; // Kosongkan tabel terlebih dahulu
+
+            dataMahasiswa.forEach((mhs, index) => {
+                const row = `
+                    <tr>
+                        <td>${mhs.nim}</td>
+                        <td>${mhs.nama}</td>
+                        <td>${mhs.jurusan}</td>
+                        <td>${mhs.fakultas}</td>
+                        <td>
+                            <button onclick="siapEdit(${index})">Edit</button>
+                            <button onclick="hapusMahasiswa(${index})">Delete</button>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Fungsi untuk menambah data mahasiswa baru (Create)
+        function tambahMahasiswa() {
+            const nim = document.getElementById("nim").value.trim();
+            const nama = document.getElementById("nama").value.trim();
+            const jurusan = document.getElementById("jurusan").value;
+            const面 fakultas = document.getElementById("fakultas").value;
+
+            // Validasi sederhana agar input tidak kosong
+            if (!nim || !nama || !jurusan || !fakultas) {
+                alert("Semua field harus diisi!");
+                return;
+            }
+
+            // Tambahkan object baru ke dalam array
+            dataMahasiswa.push({ nim, nama, jurusan, fakultas });
+
+            // Perbarui tabel dan reset form
+            tampilkanData();
+            resetForm();
+        }
+
+        // Fungsi untuk mengambil data yang mau diedit lalu dimasukkan kembali ke form
+        function siapEdit(index) {
+            editIndex = index;
+            const mhs = dataMahasiswa[index];
+
+            // Isi nilai input form dengan data yang dipilih
+            document.getElementById("nim").value = mhs.nim;
+            document.getElementById("nama").value = mhs.nama;
+            document.getElementById("jurusan").value = mhs.jurusan;
+            document.getElementById("fakultas").value = mhs.fakultas;
+
+            // Atur visibilitas tombol sesuai kebutuhan update
+            document.getElementById("btnTambah").style.display = "none";
+            document.getElementById("btnUpdate").style.display = "inline-block";
+            document.getElementById("btnBatal").style.display = "inline-block";
+        }
+
+        // Fungsi untuk menyimpan perubahan data setelah diedit (Update)
+        function updateMahasiswa() {
+            if (editIndex === null) return;
+
+            const nim = document.getElementById("nim").value.trim();
+            const nama = document.getElementById("nama").value.trim();
+            const jurusan = document.getElementById("jurusan").value;
+            const fakultas = document.getElementById("fakultas").value;
+
+            if (!nim || !nama || !jurusan || !fakultas) {
+                alert("Semua field harus diisi!");
+                return;
+            }
+
+            // Perbarui data object di dalam array berdasarkan index-nya
+            dataMahasiswa[editIndex] = { nim, nama, jurusan, fakultas };
+
+            // Perbarui tabel dan kembalikan form ke kondisi awal
+            tampilkanData();
+            resetForm();
+        }
+
+        // Fungsi untuk menghapus data dari array (Delete)
+        function hapusMahasiswa(index) {
+            if (confirm("Apakah Anda yakin ingin menghapus data ini?")) {
+                dataMahasiswa.splice(index, 1); // Hapus 1 data pada index terpilih
+                tampilkanData();
+                resetForm();
+            }
+        }
+
+        // Fungsi untuk membersihkan form inputan dan mengembalikan tombol
+        function resetForm() {
+            document.getElementById("nim").value = "";
+            document.getElementById("nama").value = "";
+            document.getElementById("jurusan").value = "";
+            document.getElementById("fakultas").value = "";
+            
+            editIndex = null;
+
+            document.getElementById("btnTambah").style.display = "inline-block";
+            document.getElementById("btnUpdate").style.display = "none";
+            document.getElementById("btnBatal").style.display = "none";
+        }
+
+        // Jalankan fungsi tampilkan data pertama kali saat halaman dimuat
+        window.onload = tampilkanData;
+    </script>
+</body>
+</html>
